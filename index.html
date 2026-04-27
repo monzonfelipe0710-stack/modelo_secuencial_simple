@@ -6,73 +6,161 @@
     <title>Modelo Secuencial: Y = 2X + 6</title>
     <!-- Importar TensorFlow.js desde su CDN -->
     <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@latest"></script>
+    <!-- Importar fuente de Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
+        * {
+            box-sizing: border-box;
+        }
         body {
-            font-family: Arial, sans-serif;
-            margin: 40px;
-            background-color: #f4f4f9;
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: #334155;
         }
         .container {
-            background-color: white;
-            padding: 20px;
-            border-radius: 8px;
-            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
-            max-width: 500px;
+            background-color: #ffffff;
+            padding: 40px;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            max-width: 450px;
+            width: 90%;
+            text-align: center;
         }
         h1 {
-            color: #333;
-            font-size: 24px;
+            color: #0f172a;
+            font-size: 22px;
+            font-weight: 700;
+            margin-top: 0;
+            margin-bottom: 25px;
         }
         #status {
-            font-weight: bold;
-            color: #d9534f; /* Rojo mientras entrena */
+            font-size: 14px;
+            font-weight: 500;
+            color: #64748b;
+            margin-bottom: 15px;
         }
         #status.ready {
-            color: #5cb85c; /* Verde cuando está listo */
+            color: #10b981;
+            font-weight: 600;
+        }
+        .progress-bar-container {
+            width: 100%;
+            height: 6px;
+            background-color: #e2e8f0;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 25px;
+        }
+        .progress-bar-fill {
+            height: 100%;
+            background-color: #3b82f6;
+            width: 0%;
+            transition: width 0.1s linear;
         }
         .interaction {
-            margin-top: 20px;
             display: none; /* Oculto hasta que el modelo termine de entrenar */
+            flex-direction: column;
+            gap: 15px;
+            text-align: left;
         }
-        input, button {
-            padding: 10px;
+        .interaction.visible {
+            display: flex;
+            animation: fadeIn 0.6s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        label {
+            font-size: 14px;
+            font-weight: 600;
+            color: #475569;
+        }
+        input {
+            padding: 12px 16px;
             font-size: 16px;
-            margin: 5px 0;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            outline: none;
+            transition: all 0.2s ease;
+            font-family: 'Inter', sans-serif;
+        }
+        input:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
         }
         button {
-            background-color: #0275d8;
+            background-color: #3b82f6;
             color: white;
             border: none;
+            padding: 14px;
+            font-size: 16px;
+            font-weight: 600;
             cursor: pointer;
-            border-radius: 4px;
+            border-radius: 8px;
+            transition: background-color 0.2s ease, transform 0.1s;
+            font-family: 'Inter', sans-serif;
         }
         button:hover {
-            background-color: #025aa5;
+            background-color: #2563eb;
+        }
+        button:active {
+            transform: scale(0.98);
+        }
+        .result-container {
+            margin-top: 10px;
+            padding: 15px;
+            background-color: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            text-align: center;
+        }
+        .result-container p {
+            margin: 0;
+            font-size: 14px;
+            color: #64748b;
         }
         #result {
-            font-size: 18px;
-            font-weight: bold;
-            color: #0275d8;
+            display: block;
+            font-size: 28px;
+            font-weight: 700;
+            color: #0f172a;
+            margin-top: 5px;
         }
     </style>
 </head>
 <body>
 
     <div class="container">
-        <h1>Entrenamiento de modelo: Y = 2X + 6</h1>
-        <p id="status">Iniciando y entrenando el modelo (Época 0/350)... Por favor, espera.</p>
+        <h1>Modelo Predictivo de IA</h1>
+        
+        <div id="status">Iniciando red neuronal...</div>
+        <div class="progress-bar-container" id="progress-container">
+            <div class="progress-bar-fill" id="progress-fill"></div>
+        </div>
 
         <div class="interaction" id="interaction-panel">
-            <label for="inputValue">Ingresa un valor para X:</label>
-            <br>
-            <input type="number" id="inputValue" placeholder="Ej. 10">
+            <div>
+                <label for="inputValue">Ingresa un valor para X:</label>
+                <input type="number" id="inputValue" placeholder="Ej. 10" style="width: 100%; margin-top: 8px;">
+            </div>
             <button onclick="realizarPrediccion()">Predecir Y</button>
-            <p>El valor predicho de Y es: <span id="result">---</span></p>
+            
+            <div class="result-container">
+                <p>Resultado de Y = 2X + 6</p>
+                <span id="result">---</span>
+            </div>
         </div>
     </div>
 
     <script>
         let modelo;
+        const TOTAL_EPOCHS = 350;
 
         async function configurarYEntrenarModelo() {
             // 1. Crear el modelo secuencial
@@ -96,13 +184,16 @@
 
             // 3. Entrenar el modelo
             const statusElement = document.getElementById('status');
+            const progressFill = document.getElementById('progress-fill');
             
             await modelo.fit(xs, ys, {
-                epochs: 350, // Mínimo 350 épocas solicitadas
+                epochs: TOTAL_EPOCHS, // Mínimo 350 épocas solicitadas
                 callbacks: {
                     onEpochEnd: async (epoch, logs) => {
-                        // Actualizamos el estado por pantalla para dar feedback al usuario
-                        statusElement.innerText = `Entrenando el modelo... Época ${epoch + 1}/350 (Pérdida: ${logs.loss.toFixed(4)})`;
+                        // Actualizamos el estado y la barra de progreso
+                        const progress = ((epoch + 1) / TOTAL_EPOCHS) * 100;
+                        progressFill.style.width = `${progress}%`;
+                        statusElement.innerText = `Entrenando... Época ${epoch + 1}/${TOTAL_EPOCHS}`;
                     }
                 }
             });
@@ -114,7 +205,8 @@
             // 5. Comunicar que el entrenamiento ha terminado y habilitar la interfaz
             statusElement.innerText = "¡El modelo ya está listo para ser utilizado!";
             statusElement.classList.add('ready');
-            document.getElementById('interaction-panel').style.display = 'block';
+            document.getElementById('progress-container').style.display = 'none'; // Ocultar barra al terminar
+            document.getElementById('interaction-panel').classList.add('visible');
         }
 
         // Función que se ejecuta al presionar el botón
