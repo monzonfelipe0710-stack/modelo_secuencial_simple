@@ -9,200 +9,48 @@
     <!-- Importar fuente de Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
-        /* Variables de color para los temas */
         :root {
-            --bg-gradient: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
-            --container-bg: #ffffff;
-            --text-primary: #0f172a;
-            --text-secondary: #64748b;
-            --input-border: #cbd5e1;
-            --input-bg: #ffffff;
-            --result-bg: #f8fafc;
-            --result-border: #e2e8f0;
-            --primary-color: #3b82f6;
-            --primary-hover: #2563eb;
-            --success-color: #10b981;
-            --progress-bg: #e2e8f0;
+            --bg: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            --c-bg: #fff; --t-pri: #0f172a; --t-sec: #64748b;
+            --bor: #cbd5e1; --i-bg: #fff; --r-bg: #f8fafc;
+            --r-bor: #e2e8f0; --pri: #3b82f6; --pri-h: #2563eb;
+            --suc: #10b981; --pro: #e2e8f0;
         }
-
-        /* Tema Oscuro */
         .dark-theme {
-            --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
-            --container-bg: #1e293b;
-            --text-primary: #f8fafc;
-            --text-secondary: #94a3b8;
-            --input-border: #334155;
-            --input-bg: #0f172a;
-            --result-bg: #0f172a;
-            --result-border: #334155;
-            --progress-bg: #334155;
+            --bg: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            --c-bg: #1e293b; --t-pri: #f8fafc; --t-sec: #94a3b8;
+            --bor: #334155; --i-bg: #0f172a; --r-bg: #0f172a;
+            --r-bor: #334155; --pro: #334155;
         }
-
-        * {
-            box-sizing: border-box;
-        }
-        body {
-            font-family: 'Inter', sans-serif;
-            margin: 0;
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: var(--bg-gradient);
-            color: var(--text-primary);
-            transition: background 0.5s ease, color 0.5s ease; /* Transición suave al cambiar de tema */
-        }
-        .container {
-            background-color: var(--container-bg);
-            padding: 40px;
-            border-radius: 16px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
-            max-width: 450px;
-            width: 90%;
-            text-align: center;
-            position: relative;
-            animation: containerEnter 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards; /* Animación de entrada */
-            transition: background-color 0.5s ease, box-shadow 0.5s ease;
-        }
-        @keyframes containerEnter {
-            from { opacity: 0; transform: translateY(30px) scale(0.95); }
-            to { opacity: 1; transform: translateY(0) scale(1); }
-        }
-        h1 {
-            color: var(--text-primary);
-            font-size: 22px;
-            font-weight: 700;
-            margin-top: 0;
-            margin-bottom: 25px;
-            transition: color 0.5s ease;
-        }
-        #status {
-            font-size: 14px;
-            font-weight: 500;
-            color: var(--text-secondary);
-            margin-bottom: 15px;
-            transition: color 0.5s ease;
-        }
-        #status.ready {
-            color: var(--success-color);
-            font-weight: 600;
-        }
-        .progress-bar-container {
-            width: 100%;
-            height: 6px;
-            background-color: var(--progress-bg);
-            border-radius: 4px;
-            overflow: hidden;
-            margin-bottom: 25px;
-            transition: background-color 0.5s ease;
-        }
-        .progress-bar-fill {
-            height: 100%;
-            background-color: var(--primary-color);
-            width: 0%;
-            transition: width 0.1s linear;
-        }
-        .interaction {
-            display: none; /* Oculto hasta que el modelo termine de entrenar */
-            flex-direction: column;
-            gap: 15px;
-            text-align: left;
-        }
-        .interaction.visible {
-            display: flex;
-            animation: fadeIn 0.6s ease-out forwards;
-        }
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(10px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        label {
-            font-size: 14px;
-            font-weight: 600;
-            color: var(--text-secondary);
-            transition: color 0.5s ease;
-        }
-        input {
-            padding: 12px 16px;
-            font-size: 16px;
-            border: 1px solid var(--input-border);
-            background-color: var(--input-bg);
-            color: var(--text-primary);
-            border-radius: 8px;
-            outline: none;
-            transition: all 0.3s ease;
-            font-family: 'Inter', sans-serif;
-        }
-        input:focus {
-            border-color: var(--primary-color);
-            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
-        }
-        button {
-            background-color: var(--primary-color);
-            color: white;
-            border: none;
-            padding: 14px;
-            font-size: 16px;
-            font-weight: 600;
-            cursor: pointer;
-            border-radius: 8px;
-            transition: background-color 0.2s ease, transform 0.1s;
-            font-family: 'Inter', sans-serif;
-        }
-        button:hover {
-            background-color: var(--primary-hover);
-        }
-        button:active {
-            transform: scale(0.98);
-        }
-        .result-container {
-            margin-top: 10px;
-            padding: 15px;
-            background-color: var(--result-bg);
-            border: 1px solid var(--result-border);
-            border-radius: 8px;
-            text-align: center;
-            transition: all 0.5s ease;
-        }
-        .result-container p {
-            margin: 0;
-            font-size: 14px;
-            color: var(--text-secondary);
-        }
-        #result {
-            display: block;
-            font-size: 28px;
-            font-weight: 700;
-            color: var(--text-primary);
-            margin-top: 5px;
-            transition: color 0.5s ease;
-        }
-        
-        /* Botón toggle para el tema */
-        .theme-toggle {
-            position: absolute;
-            top: 20px;
-            right: 20px;
-            background: none;
-            border: none;
-            font-size: 20px;
-            cursor: pointer;
-            padding: 5px;
-            border-radius: 50%;
-            transition: transform 0.3s ease;
-            color: var(--text-primary);
-            width: auto;
-        }
-        .theme-toggle:hover {
-            transform: rotate(20deg) scale(1.1);
-            background: none;
-        }
+        * { box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; background: var(--bg); color: var(--t-pri); }
+        body, .container, h1, #status, label, input, button, .result-container, #result, .theme-toggle { transition: all 0.4s ease; }
+        .container { background: var(--c-bg); padding: 40px; border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.08); max-width: 450px; width: 90%; text-align: center; position: relative; animation: slideIn 0.8s cubic-bezier(0.16, 1, 0.3, 1); }
+        @keyframes slideIn { from { opacity: 0; transform: translateY(30px) scale(0.95); } to { opacity: 1; transform: translateY(0) scale(1); } }
+        h1 { font-size: 22px; margin: 0 0 25px; }
+        #status { font-size: 14px; font-weight: 500; color: var(--t-sec); margin-bottom: 15px; }
+        #status.ready { color: var(--suc); font-weight: 600; }
+        .progress-bar-container { width: 100%; height: 6px; background: var(--pro); border-radius: 4px; overflow: hidden; margin-bottom: 25px; }
+        .progress-bar-fill { height: 100%; background: var(--pri); width: 0%; transition: width 0.1s linear; }
+        .interaction { display: none; flex-direction: column; gap: 15px; text-align: left; }
+        .interaction.visible { display: flex; animation: fadeIn 0.6s ease-out forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        label { font-size: 14px; font-weight: 600; color: var(--t-sec); }
+        input { width: 100%; margin-top: 8px; padding: 12px 16px; font-size: 16px; border: 1px solid var(--bor); background: var(--i-bg); color: var(--t-pri); border-radius: 8px; outline: none; font-family: inherit; }
+        input:focus { border-color: var(--pri); box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15); }
+        button { background: var(--pri); color: white; border: none; padding: 14px; font-size: 16px; font-weight: 600; cursor: pointer; border-radius: 8px; font-family: inherit; }
+        button:hover { background: var(--pri-h); }
+        button:active { transform: scale(0.98); }
+        .result-container { margin-top: 10px; padding: 15px; background: var(--r-bg); border: 1px solid var(--r-bor); border-radius: 8px; text-align: center; }
+        .result-container p { margin: 0 0 5px; font-size: 14px; color: var(--t-sec); }
+        #result { font-size: 28px; font-weight: 700; color: var(--t-pri); }
+        .theme-toggle { position: absolute; top: 20px; right: 20px; background: none; border: none; font-size: 20px; cursor: pointer; padding: 5px; color: var(--t-pri); }
+        .theme-toggle:hover { transform: rotate(20deg) scale(1.1); }
     </style>
 </head>
 <body>
 
     <div class="container">
-        <!-- Botón para alternar el tema -->
         <button id="themeToggle" class="theme-toggle" aria-label="Cambiar tema">🌙</button>
 
         <h1>Modelo Predictivo de IA</h1>
@@ -215,7 +63,7 @@
         <div class="interaction" id="interaction-panel">
             <div>
                 <label for="inputValue">Ingresa un valor para X:</label>
-                <input type="number" id="inputValue" placeholder="Ej. 10" style="width: 100%; margin-top: 8px;">
+                <input type="number" id="inputValue" placeholder="Ej. 10">
             </div>
             <button onclick="realizarPrediccion()">Predecir Y</button>
             
@@ -227,93 +75,39 @@
     </div>
 
     <script>
+        const $ = id => document.getElementById(id);
         let modelo;
-        const TOTAL_EPOCHS = 350;
 
         async function configurarYEntrenarModelo() {
-            // 1. Crear el modelo secuencial
-            modelo = tf.sequential();
-            
-            // Añadir una capa densa (fully connected) con 1 neurona y 1 valor de entrada
-            modelo.add(tf.layers.dense({ units: 1, inputShape: [1] }));
-
-            // Compilar el modelo especificando la función de pérdida y el optimizador
+            modelo = tf.sequential({ layers: [tf.layers.dense({ units: 1, inputShape: [1] })] });
             modelo.compile({ loss: 'meanSquaredError', optimizer: 'sgd' });
 
-            // 2. Generar los datos de muestra
-            // A partir de -6, necesitamos 9 valores en total:
-            // X = [-6, -5, -4, -3, -2, -1, 0, 1, 2]
-            const valoresX = Array.from({length: 9}, (_, i) => -6 + i);
-            const valoresY = valoresX.map(x => 2 * x + 6); // Aplicamos la fórmula y = 2x + 6
+            const valX = Array.from({length: 9}, (_, i) => -6 + i);
+            const xs = tf.tensor2d(valX, [9, 1]), ys = tf.tensor2d(valX.map(x => 2 * x + 6), [9, 1]);
 
-            // Convertir los arreglos en tensores con la forma [9, 1] (9 filas, 1 columna)
-            const xs = tf.tensor2d(valoresX, [9, 1]);
-            const ys = tf.tensor2d(valoresY, [9, 1]);
-
-            // 3. Entrenar el modelo
-            const statusElement = document.getElementById('status');
-            const progressFill = document.getElementById('progress-fill');
-            
-            await modelo.fit(xs, ys, {
-                epochs: TOTAL_EPOCHS, // Mínimo 350 épocas solicitadas
-                callbacks: {
-                    onEpochEnd: async (epoch, logs) => {
-                        // Actualizamos el estado y la barra de progreso
-                        const progress = ((epoch + 1) / TOTAL_EPOCHS) * 100;
-                        progressFill.style.width = `${progress}%`;
-                        statusElement.innerText = `Entrenando... Época ${epoch + 1}/${TOTAL_EPOCHS}`;
-                    }
+            await modelo.fit(xs, ys, { epochs: 350, callbacks: {
+                onEpochEnd: e => {
+                    $('progress-fill').style.width = `${((e + 1) / 350) * 100}%`;
+                    $('status').innerText = `Entrenando... Época ${e + 1}/350`;
                 }
-            });
-
-            // 4. Liberar memoria de los tensores de entrenamiento (Buenas prácticas)
+            }});
             xs.dispose();
             ys.dispose();
 
-            // 5. Comunicar que el entrenamiento ha terminado y habilitar la interfaz
-            statusElement.innerText = "¡El modelo ya está listo para ser utilizado!";
-            statusElement.classList.add('ready');
-            document.getElementById('progress-container').style.display = 'none'; // Ocultar barra al terminar
-            document.getElementById('interaction-panel').classList.add('visible');
+            $('status').innerText = "¡Modelo listo!";
+            $('status').className = 'ready';
+            $('progress-container').style.display = 'none';
+            $('interaction-panel').classList.add('visible');
         }
 
-        // Función que se ejecuta al presionar el botón
-        function realizarPrediccion() {
-            const inputVal = parseFloat(document.getElementById('inputValue').value);
-            
-            // Validación de entrada
-            if (isNaN(inputVal)) {
-                alert("Por favor, ingresa un número válido.");
-                return;
-            }
+        const realizarPrediccion = () => {
+            const v = parseFloat($('inputValue').value);
+            if (isNaN(v)) return alert("Ingresa un número válido.");
+            tf.tidy(() => $('result').innerText = Math.round(modelo.predict(tf.tensor2d([v], [1,1])).dataSync()[0]));
+        };
 
-            // Realizar la predicción usando tf.tidy para limpiar automáticamente la memoria de los tensores creados
-            tf.tidy(() => {
-                const tensorEntrada = tf.tensor2d([inputVal], [1, 1]);
-                const prediccion = modelo.predict(tensorEntrada);
-                
-                // Extraer el valor del tensor resultante
-                const resultado = prediccion.dataSync()[0];
-                
-                // Mostrar en pantalla (redondeamos a 2 decimales para mejor estética)
-                document.getElementById('result').innerText = Math.round(resultado);
-            });
-        }
+        $('themeToggle').onclick = e => e.target.innerText = document.body.classList.toggle('dark-theme') ? '☀️' : '🌙';
 
-        // Configuración del botón para cambiar de tema (Claro / Oscuro)
-        const themeToggleBtn = document.getElementById('themeToggle');
-        themeToggleBtn.addEventListener('click', () => {
-            document.body.classList.toggle('dark-theme');
-            
-            // Cambiar el icono dependiendo del tema activo
-            if (document.body.classList.contains('dark-theme')) {
-                themeToggleBtn.innerText = '☀️';
-            } else {
-                themeToggleBtn.innerText = '🌙';
-            }
-        });
-
-        // Iniciar el flujo de entrenamiento en cuanto cargue el script
         configurarYEntrenarModelo();
     </script>
 </body>
