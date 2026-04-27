@@ -9,6 +9,35 @@
     <!-- Importar fuente de Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
+        /* Variables de color para los temas */
+        :root {
+            --bg-gradient: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            --container-bg: #ffffff;
+            --text-primary: #0f172a;
+            --text-secondary: #64748b;
+            --input-border: #cbd5e1;
+            --input-bg: #ffffff;
+            --result-bg: #f8fafc;
+            --result-border: #e2e8f0;
+            --primary-color: #3b82f6;
+            --primary-hover: #2563eb;
+            --success-color: #10b981;
+            --progress-bg: #e2e8f0;
+        }
+
+        /* Tema Oscuro */
+        .dark-theme {
+            --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            --container-bg: #1e293b;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --input-border: #334155;
+            --input-bg: #0f172a;
+            --result-bg: #0f172a;
+            --result-border: #334155;
+            --progress-bg: #334155;
+        }
+
         * {
             box-sizing: border-box;
         }
@@ -19,46 +48,57 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
-            color: #334155;
+            background: var(--bg-gradient);
+            color: var(--text-primary);
+            transition: background 0.5s ease, color 0.5s ease; /* Transición suave al cambiar de tema */
         }
         .container {
-            background-color: #ffffff;
+            background-color: var(--container-bg);
             padding: 40px;
             border-radius: 16px;
             box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
             max-width: 450px;
             width: 90%;
             text-align: center;
+            position: relative;
+            animation: containerEnter 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards; /* Animación de entrada */
+            transition: background-color 0.5s ease, box-shadow 0.5s ease;
+        }
+        @keyframes containerEnter {
+            from { opacity: 0; transform: translateY(30px) scale(0.95); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
         }
         h1 {
-            color: #0f172a;
+            color: var(--text-primary);
             font-size: 22px;
             font-weight: 700;
             margin-top: 0;
             margin-bottom: 25px;
+            transition: color 0.5s ease;
         }
         #status {
             font-size: 14px;
             font-weight: 500;
-            color: #64748b;
+            color: var(--text-secondary);
             margin-bottom: 15px;
+            transition: color 0.5s ease;
         }
         #status.ready {
-            color: #10b981;
+            color: var(--success-color);
             font-weight: 600;
         }
         .progress-bar-container {
             width: 100%;
             height: 6px;
-            background-color: #e2e8f0;
+            background-color: var(--progress-bg);
             border-radius: 4px;
             overflow: hidden;
             margin-bottom: 25px;
+            transition: background-color 0.5s ease;
         }
         .progress-bar-fill {
             height: 100%;
-            background-color: #3b82f6;
+            background-color: var(--primary-color);
             width: 0%;
             transition: width 0.1s linear;
         }
@@ -79,23 +119,26 @@
         label {
             font-size: 14px;
             font-weight: 600;
-            color: #475569;
+            color: var(--text-secondary);
+            transition: color 0.5s ease;
         }
         input {
             padding: 12px 16px;
             font-size: 16px;
-            border: 1px solid #cbd5e1;
+            border: 1px solid var(--input-border);
+            background-color: var(--input-bg);
+            color: var(--text-primary);
             border-radius: 8px;
             outline: none;
-            transition: all 0.2s ease;
+            transition: all 0.3s ease;
             font-family: 'Inter', sans-serif;
         }
         input:focus {
-            border-color: #3b82f6;
+            border-color: var(--primary-color);
             box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
         }
         button {
-            background-color: #3b82f6;
+            background-color: var(--primary-color);
             color: white;
             border: none;
             padding: 14px;
@@ -107,7 +150,7 @@
             font-family: 'Inter', sans-serif;
         }
         button:hover {
-            background-color: #2563eb;
+            background-color: var(--primary-hover);
         }
         button:active {
             transform: scale(0.98);
@@ -115,28 +158,53 @@
         .result-container {
             margin-top: 10px;
             padding: 15px;
-            background-color: #f8fafc;
-            border: 1px solid #e2e8f0;
+            background-color: var(--result-bg);
+            border: 1px solid var(--result-border);
             border-radius: 8px;
             text-align: center;
+            transition: all 0.5s ease;
         }
         .result-container p {
             margin: 0;
             font-size: 14px;
-            color: #64748b;
+            color: var(--text-secondary);
         }
         #result {
             display: block;
             font-size: 28px;
             font-weight: 700;
-            color: #0f172a;
+            color: var(--text-primary);
             margin-top: 5px;
+            transition: color 0.5s ease;
+        }
+        
+        /* Botón toggle para el tema */
+        .theme-toggle {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: none;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            padding: 5px;
+            border-radius: 50%;
+            transition: transform 0.3s ease;
+            color: var(--text-primary);
+            width: auto;
+        }
+        .theme-toggle:hover {
+            transform: rotate(20deg) scale(1.1);
+            background: none;
         }
     </style>
 </head>
 <body>
 
     <div class="container">
+        <!-- Botón para alternar el tema -->
+        <button id="themeToggle" class="theme-toggle" aria-label="Cambiar tema">🌙</button>
+
         <h1>Modelo Predictivo de IA</h1>
         
         <div id="status">Iniciando red neuronal...</div>
@@ -231,6 +299,19 @@
                 document.getElementById('result').innerText = Math.round(resultado);
             });
         }
+
+        // Configuración del botón para cambiar de tema (Claro / Oscuro)
+        const themeToggleBtn = document.getElementById('themeToggle');
+        themeToggleBtn.addEventListener('click', () => {
+            document.body.classList.toggle('dark-theme');
+            
+            // Cambiar el icono dependiendo del tema activo
+            if (document.body.classList.contains('dark-theme')) {
+                themeToggleBtn.innerText = '☀️';
+            } else {
+                themeToggleBtn.innerText = '🌙';
+            }
+        });
 
         // Iniciar el flujo de entrenamiento en cuanto cargue el script
         configurarYEntrenarModelo();
