@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modelo Secuencial: Y = 2X + 6</title>
+    <!-- Importar TensorFlow.js desde su CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@latest"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 40px;
+            background-color: #f4f4f9;
+        }
+        .container {
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            max-width: 500px;
+        }
+        h1 {
+            color: #333;
+            font-size: 24px;
+        }
+        #status {
+            font-weight: bold;
+            color: #d9534f; /* Rojo mientras entrena */
+        }
+        #status.ready {
+            color: #5cb85c; /* Verde cuando está listo */
+        }
+        .interaction {
+            margin-top: 20px;
+            display: none; /* Oculto hasta que el modelo termine de entrenar */
+        }
+        input, button {
+            padding: 10px;
+            font-size: 16px;
+            margin: 5px 0;
+        }
+        button {
+            background-color: #0275d8;
+            color: white;
+            border: none;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+        button:hover {
+            background-color: #025aa5;
+        }
+        #result {
+            font-size: 18px;
+            font-weight: bold;
+            color: #0275d8;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Entrenamiento de modelo: Y = 2X + 6</h1>
+        <p id="status">Iniciando y entrenando el modelo (Época 0/350)... Por favor, espera.</p>
+
+        <div class="interaction" id="interaction-panel">
+            <label for="inputValue">Ingresa un valor para X:</label>
+            <br>
+            <input type="number" id="inputValue" placeholder="Ej. 10">
+            <button onclick="realizarPrediccion()">Predecir Y</button>
+            <p>El valor predicho de Y es: <span id="result">---</span></p>
+        </div>
+    </div>
+
+    <script>
+        let modelo;
+
+        async function configurarYEntrenarModelo() {
+            // 1. Crear el modelo secuencial
+            modelo = tf.sequential();
+            
+            // Añadir una capa densa (fully connected) con 1 neurona y 1 valor de entrada
+            modelo.add(tf.layers.dense({ units: 1, inputShape: [1] }));
+
+            // Compilar el modelo especificando la función de pérdida y el optimizador
+            modelo.compile({ loss: 'meanSquaredError', optimizer: 'sgd' });
+
+            // 2. Generar los datos de muestra
+            // A partir de -6, necesitamos 9 valores en total:
+            // X = [-6, -5, -4, -3, -2, -1, 0, 1, 2]
+            const valoresX = Array.from({length: 9}, (_, i) => -6 + i);
+            const valoresY = valoresX.map(x => 2 * x + 6); // Aplicamos la fórmula y = 2x + 6
+
+            // Convertir los arreglos en tensores con la forma [9, 1] (9 filas, 1 columna)
+            const xs = tf.tensor2d(valoresX, [9, 1]);
+            const ys = tf.tensor2d(valoresY, [9, 1]);
+
+            // 3. Entrenar el modelo
+            const statusElement = document.getElementById('status');
+            
+            await modelo.fit(xs, ys, {
+                epochs: 350, // Mínimo 350 épocas solicitadas
+                callbacks: {
+                    onEpochEnd: async (epoch, logs) => {
+                        // Actualizamos el estado por pantalla para dar feedback al usuario
+                        statusElement.innerText = `Entrenando el modelo... Época ${epoch + 1}/350 (Pérdida: ${logs.loss.toFixed(4)})`;
+                    }
+                }
+            });
+
+            // 4. Liberar memoria de los tensores de entrenamiento (Buenas prácticas)
+            xs.dispose();
+            ys.dispose();
+
+            // 5. Comunicar que el entrenamiento ha terminado y habilitar la interfaz
+            statusElement.innerText = "¡El modelo ya está listo para ser utilizado!";
+            statusElement.classList.add('ready');
+            document.getElementById('interaction-panel').style.display = 'block';
+        }
+
+        // Función que se ejecuta al presionar el botón
+        function realizarPrediccion() {
+            const inputVal = parseFloat(document.getElementById('inputValue').value);
+            
+            // Validación de entrada
+            if (isNaN(inputVal)) {
+                alert("Por favor, ingresa un número válido.");
+                return;
+            }
+
+            // Realizar la predicción usando tf.tidy para limpiar automáticamente la memoria de los tensores creados
+            tf.tidy(() => {
+                const tensorEntrada = tf.tensor2d([inputVal], [1, 1]);
+                const prediccion = modelo.predict(tensorEntrada);
+                
+                // Extraer el valor del tensor resultante
+                const resultado = prediccion.dataSync()[0];
+                
+                // Mostrar en pantalla (redondeamos a 2 decimales para mejor estética)
+                document.getElementById('result').innerText = Math.round(resultado);
+            });
+        }
+
+        // Iniciar el flujo de entrenamiento en cuanto cargue el script
+        configurarYEntrenarModelo();
+    </script>
+</body>
+</html>
