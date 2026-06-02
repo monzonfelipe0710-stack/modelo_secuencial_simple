@@ -6,6 +6,8 @@
     <title>Modelo Secuencial: Y = 2X + 6</title>
     <!-- Importar TensorFlow.js desde su CDN -->
     <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@latest"></script>
+    <!-- Chart.js para graficar la evolución del loss -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <!-- Importar fuente de Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
@@ -25,7 +27,11 @@
         * { box-sizing: border-box; }
         body { font-family: 'Inter', sans-serif; margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; background: var(--bg); color: var(--t-pri); }
         body, .container, h1, #status, label, input, button, .result-container, #result, .theme-toggle { transition: all 0.4s ease; }
-        .container { background: var(--c-bg); padding: 40px; border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.08); max-width: 450px; width: 90%; text-align: center; position: relative; animation: slideIn 0.8s cubic-bezier(0.16, 1, 0.3, 1); }
+        .container { background: var(--c-bg); padding: 40px; border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.08); max-width: 520px; width: 90%; text-align: center; position: relative; animation: slideIn 0.8s cubic-bezier(0.16, 1, 0.3, 1); }
+        .loss-chart-wrap { display: none; margin-bottom: 25px; text-align: left; }
+        .loss-chart-wrap.visible { display: block; animation: fadeIn 0.6s ease-out forwards; }
+        .loss-chart-wrap h2 { font-size: 15px; font-weight: 600; color: var(--t-sec); margin: 0 0 12px; text-align: center; }
+        .loss-chart-wrap canvas { max-height: 220px; }
         @keyframes slideIn { from { opacity: 0; transform: translateY(30px) scale(0.95); } to { opacity: 1; transform: translateY(0) scale(1); } }
         h1 { font-size: 22px; margin: 0 0 25px; }
         #status { font-size: 14px; font-weight: 500; color: var(--t-sec); margin-bottom: 15px; }
@@ -60,6 +66,11 @@
             <div class="progress-bar-fill" id="progress-fill"></div>
         </div>
 
+        <div class="loss-chart-wrap" id="loss-chart-wrap">
+            <h2>Evolución de la pérdida (loss)</h2>
+            <canvas id="lossChart" aria-label="Gráfica de pérdida por época"></canvas>
+        </div>
+
         <div class="interaction" id="interaction-panel">
             <div>
                 <label for="inputValue">Ingresa un valor para X:</label>
@@ -76,7 +87,59 @@
 
     <script>
         const $ = id => document.getElementById(id);
+        const EPOCHS = 350;
         let modelo;
+        let lossChart;
+
+        /** Arreglo con el valor de loss capturado al final de cada época */
+        const lossPorEpoca = [];
+
+        function graficarPerdida() {
+            const oscuro = document.body.classList.contains('dark-theme');
+            const colorEje = oscuro ? '#94a3b8' : '#64748b';
+            const colorGrid = oscuro ? '#334155' : '#e2e8f0';
+
+            const ctx = $('lossChart').getContext('2d');
+            if (lossChart) lossChart.destroy();
+
+            lossChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: lossPorEpoca.map((_, i) => i + 1),
+                    datasets: [{
+                        label: 'Pérdida (loss)',
+                        data: lossPorEpoca,
+                        borderColor: '#3b82f6',
+                        backgroundColor: 'rgba(59, 130, 246, 0.12)',
+                        fill: true,
+                        tension: 0.15,
+                        pointRadius: 0,
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: { labels: { color: colorEje } }
+                    },
+                    scales: {
+                        x: {
+                            title: { display: true, text: 'Épocas', color: colorEje },
+                            ticks: { color: colorEje, maxTicksLimit: 8 },
+                            grid: { color: colorGrid }
+                        },
+                        y: {
+                            title: { display: true, text: 'Pérdida (loss)', color: colorEje },
+                            ticks: { color: colorEje },
+                            grid: { color: colorGrid }
+                        }
+                    }
+                }
+            });
+
+            $('loss-chart-wrap').classList.add('visible');
+        }
 
         async function configurarYEntrenarModelo() {
             modelo = tf.sequential({ layers: [tf.layers.dense({ units: 1, inputShape: [1] })] });
@@ -85,10 +148,13 @@
             const valX = Array.from({length: 9}, (_, i) => -6 + i);
             const xs = tf.tensor2d(valX, [9, 1]), ys = tf.tensor2d(valX.map(x => 2 * x + 6), [9, 1]);
 
-            await modelo.fit(xs, ys, { epochs: 350, callbacks: {
-                onEpochEnd: e => {
-                    $('progress-fill').style.width = `${((e + 1) / 350) * 100}%`;
-                    $('status').innerText = `Entrenando... Época ${e + 1}/350`;
+            lossPorEpoca.length = 0;
+
+            await modelo.fit(xs, ys, { epochs: EPOCHS, callbacks: {
+                onEpochEnd: (epoch, logs) => {
+                    lossPorEpoca.push(logs.loss);
+                    $('progress-fill').style.width = `${((epoch + 1) / EPOCHS) * 100}%`;
+                    $('status').innerText = `Entrenando... Época ${epoch + 1}/${EPOCHS} — loss: ${logs.loss.toFixed(4)}`;
                 }
             }});
             xs.dispose();
@@ -97,6 +163,7 @@
             $('status').innerText = "¡Modelo listo!";
             $('status').className = 'ready';
             $('progress-container').style.display = 'none';
+            graficarPerdida();
             $('interaction-panel').classList.add('visible');
         }
 
@@ -106,7 +173,10 @@
             tf.tidy(() => $('result').innerText = Math.round(modelo.predict(tf.tensor2d([v], [1,1])).dataSync()[0]));
         };
 
-        $('themeToggle').onclick = e => e.target.innerText = document.body.classList.toggle('dark-theme') ? '☀️' : '🌙';
+        $('themeToggle').onclick = e => {
+            e.target.innerText = document.body.classList.toggle('dark-theme') ? '☀️' : '🌙';
+            if (lossPorEpoca.length) graficarPerdida();
+        };
 
         configurarYEntrenarModelo();
     </script>
